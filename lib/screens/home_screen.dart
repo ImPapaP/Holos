@@ -19,7 +19,7 @@ import '../modules/sound_screen.dart';
 import '../modules/sweep_screen.dart';
 import '../modules/talk_screen.dart';
 import '../modules/touch_screen.dart';
-import '../services/voice_commands.dart';
+import '../assistant/assistant.dart';
 import '../widgets/big_tile.dart';
 import '../widgets/lang_toggle.dart';
 import '../widgets/back_pill.dart';
@@ -42,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     if (AppState.I.speakTaps) {
       Future.delayed(const Duration(milliseconds: 900), () {
-        Output.speak(L('Home. Your modules are on screen. SOS is at the bottom. Settings is at the top right.'), force: true);
+        Output.speak(L('Home. Your modules are on screen. SOS is at the bottom. Settings is at the top right.') + ' ' + L('To talk to Gabay, press the microphone at the bottom left, or shake the phone twice.'), force: true);
       });
     }
   }
@@ -200,11 +200,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 84,
                   child: FilledButton(
                     style: FilledButton.styleFrom(padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22))),
-                    onPressed: () async {
-                      final m = await VoiceCommands.listen();
-                      if (m != null && context.mounted) _open(context, m);
-                    },
-                    child: Semantics(label: L('Voice command'), excludeSemantics: true, child: const Icon(Icons.mic, size: 44)),
+                    onPressed: Assistant.I.open,
+                    child: Semantics(label: L('Talk to Gabay'), excludeSemantics: true, child: const Icon(Icons.mic, size: 44)),
                   ),
                 ),
                 const SizedBox(width: 12),

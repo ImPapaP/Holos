@@ -16,6 +16,9 @@ class FallDetector {
   DateTime? _impactAt;
   final List<double> _after = [];
 
+  /// Shaking the phone to call the assistant must not look like a fall.
+  DateTime suppressUntil = DateTime.fromMillisecondsSinceEpoch(0);
+
   void sync() {
     if (AppState.I.fallDetection && _sub == null) {
       _sub = accelerometerEventStream().listen(_onEvent, onError: (_) {});
@@ -28,6 +31,10 @@ class FallDetector {
   void _onEvent(AccelerometerEvent e) {
     final g = sqrt(e.x * e.x + e.y * e.y + e.z * e.z); // ~9.8 when still
     final now = DateTime.now();
+    if (now.isBefore(suppressUntil)) {
+      _impactAt = null;
+      return;
+    }
     if (_impactAt == null) {
       if (g > 28) {
         _impactAt = now;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../assistant/assistant.dart';
 import '../core/app_state.dart';
 import '../core/haptics.dart';
 import '../core/output.dart';
@@ -24,6 +25,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _name = TextEditingController(text: AppState.I.caregiverName);
   late final TextEditingController _phone = TextEditingController(text: AppState.I.caregiverPhone);
+  late final TextEditingController _me = TextEditingController(text: AppState.I.userName);
   late final TextEditingController _key = TextEditingController(text: AppState.I.geminiKey);
   late final TextEditingController _model = TextEditingController(text: AppState.I.geminiModel);
 
@@ -36,6 +38,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _me.dispose();
     _phone.dispose();
     _key.dispose();
     _model.dispose();
@@ -52,6 +55,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            SectionLabel(L('Voice assistant')),
+            Text(L('Say what you need and Gabay does it: open modules, guide you to places, tell the time, change settings, or call for help.'),
+                style: TextStyle(color: GabayColors.mute, fontSize: 16)),
+            const SizedBox(height: 10),
+            FilledButton.icon(onPressed: Assistant.I.open, icon: const Icon(Icons.mic, size: 30), label: Text(L('Talk to Gabay'))),
+            SwitchListTile(
+              value: s.shakeToTalk,
+              onChanged: (v) => s.setFlag('shakeToTalk', v),
+              title: Text(L('Shake twice to talk'), style: const TextStyle(fontSize: 20)),
+              subtitle: Text(L('Shake the phone twice on any screen to open the assistant.'), style: TextStyle(color: GabayColors.mute)),
+            ),
+            TextField(
+              controller: _me,
+              decoration: InputDecoration(labelText: L('Your name (Gabay will call you this)')),
+              onSubmitted: s.setUserName,
+              onEditingComplete: () => s.setUserName(_me.text),
+            ),
+            const SizedBox(height: 8),
             SectionLabel(L('Display and feedback')),
             Text(L('Text size'), style: TextStyle(fontSize: 18, color: GabayColors.ink, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),

@@ -25,8 +25,28 @@ class Output {
     } catch (_) {}
   }
 
+  /// The last thing Gabay said, so the user can say "repeat".
+  static String lastSpoken = '';
+
+  /// Speaks and returns only when speech has finished (so the microphone doesn't hear Gabay).
+  static Future<void> say(String text) async {
+    lastSpoken = text;
+    try {
+      await _tts.stop();
+      await _tts.setLanguage(S.ttsLocale);
+      await _tts.awaitSpeakCompletion(true);
+      await _tts.speak(text);
+    } catch (_) {
+    } finally {
+      try {
+        await _tts.awaitSpeakCompletion(false);
+      } catch (_) {}
+    }
+  }
+
   static Future<void> speak(String text, {bool force = false}) async {
     if (!AppState.I.out.voice && !force) return;
+    lastSpoken = text;
     try {
       await _tts.stop();
       await _tts.setLanguage(S.ttsLocale);

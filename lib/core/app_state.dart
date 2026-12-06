@@ -17,6 +17,8 @@ class AppState extends ChangeNotifier {
   Profile? profile;
   Lang lang = Lang.en;
   String caregiverName = '';
+  String userName = '';
+  bool shakeToTalk = true;
   String caregiverPhone = '';
   bool fallDetection = false;
   double soundSensitivity = 0; // -15 (less sensitive) .. +15 (more sensitive)
@@ -48,6 +50,8 @@ class AppState extends ChangeNotifier {
     lang = Lang.values[(_prefs.getInt('lang') ?? 0).clamp(0, Lang.values.length - 1)];
     S.lang = lang;
     caregiverName = _prefs.getString('cgName') ?? '';
+    userName = _prefs.getString('userName') ?? '';
+    shakeToTalk = _prefs.getBool('shakeToTalk') ?? true;
     caregiverPhone = _prefs.getString('cgPhone') ?? '';
     fallDetection = _prefs.getBool('fall') ?? false;
     soundSensitivity = _prefs.getDouble('sens') ?? 0;
@@ -98,6 +102,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setUserName(String name) async {
+    userName = name.trim();
+    await _prefs.setString('userName', userName);
+    notifyListeners();
+  }
+
   Future<void> setCaregiver(String name, String phone) async {
     caregiverName = name.trim();
     caregiverPhone = phone.trim();
@@ -130,6 +140,8 @@ class AppState extends ChangeNotifier {
         simpleHome = v;
       case 'speakTaps':
         speakTaps = v;
+      case 'shakeToTalk':
+        shakeToTalk = v;
     }
     await _prefs.setBool(key, v);
     notifyListeners();

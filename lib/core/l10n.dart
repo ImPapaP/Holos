@@ -262,4 +262,13 @@ const Map<String, String> _tl = {
   "Ilarawan works offline on your phone. No key or account needed.": "Gumagana ang Ilarawan kahit walang internet. Hindi kailangan ng key o account.",
   "Optional: more detail online (advanced)": "Opsyonal: mas detalyado online (advanced)",
   "Adds a \"More detail\" button that sends the photo to Google Gemini. Needs internet and a free key from aistudio.google.com.": "Magdadagdag ng \"Mas detalyado\" na button na nagpapadala ng litrato sa Google Gemini. Kailangan ng internet at libreng key mula sa aistudio.google.com.",
+  "Close": "Isara",
+  "Voice SOS": "SOS sa boses",
+  "Talk to Gabay": "Kausapin si Gabay",
+  "Voice assistant": "Voice assistant",
+  "Say what you need and Gabay does it: open modules, guide you to places, tell the time, change settings, or call for help.": "Sabihin ang kailangan mo at gagawin ito ni Gabay: magbukas ng module, gabayan ka sa mga lugar, sabihin ang oras, baguhin ang settings, o humingi ng tulong.",
+  "Shake twice to talk": "Alugin nang dalawang beses para magsalita",
+  "Shake the phone twice on any screen to open the assistant.": "Alugin ang telepono nang dalawang beses sa kahit anong screen para buksan ang assistant.",
+  "Your name (Gabay will call you this)": "Pangalan mo (ito ang itatawag sa iyo ni Gabay)",
+  "To talk to Gabay, press the microphone at the bottom left, or shake the phone twice.": "Para kausapin si Gabay, pindutin ang mikropono sa kaliwang ibaba, o alugin ang telepono nang dalawang beses.",
 };

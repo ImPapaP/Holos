@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'assistant/assistant.dart';
 import 'core/app_state.dart';
 import 'core/haptics.dart';
 import 'core/output.dart';
@@ -17,6 +18,8 @@ Future<void> main() async {
   await Output.init();
   FallDetector.I.sync();
   AppState.I.addListener(FallDetector.I.sync);
+  Assistant.I.syncShake();
+  AppState.I.addListener(Assistant.I.syncShake);
   runApp(const GabayApp());
 
   // Haptic logo: the braille "g" (four dots) as four pulses, so blind users feel that Gabay opened.

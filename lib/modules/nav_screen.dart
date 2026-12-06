@@ -19,7 +19,8 @@ import '../widgets/back_pill.dart';
 /// Daan: haptic guidance toward a saved place (straight-line direction, not street routing).
 /// Facing the right way = soft tick; target on the left/right = left/right pattern; arrived = Gabay pulses.
 class NavScreen extends StatefulWidget {
-  const NavScreen({super.key});
+  final SavedPlace? initialPlace; // set when the voice assistant is asked "take me to ..."
+  const NavScreen({super.key, this.initialPlace});
 
   @override
   State<NavScreen> createState() => _NavScreenState();
@@ -43,6 +44,8 @@ class _NavScreenState extends State<NavScreen> {
     _compass.start();
     _startGps();
     _guideTimer = Timer.periodic(const Duration(milliseconds: 1500), (_) => _guide());
+    final start = widget.initialPlace;
+    if (start != null) WidgetsBinding.instance.addPostFrameCallback((_) => _go(start));
   }
 
   Future<void> _startGps() async {
