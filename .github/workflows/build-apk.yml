@@ -43,6 +43,14 @@ jobs:
       - name: Generate launcher icon
         run: dart run flutter_launcher_icons
 
+      # Keep the SAME signing key for every build. Without this, each build gets a new key and
+      # Android refuses to install a new APK over an older one ("App not installed / invalid").
+      - name: Reuse the signing key from earlier builds
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: gabay-signing-key-v1
+
       - name: Build release APKs (one per phone type, smaller downloads)
         run: flutter build apk --release --split-per-abi
 
