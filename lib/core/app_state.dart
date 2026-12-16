@@ -18,6 +18,14 @@ class AppState extends ChangeNotifier {
   Lang lang = Lang.en;
   String caregiverName = '';
   String userName = '';
+
+  /// True once first-time setup (profile, consent, tutorial) is finished.
+  bool onboarded = false;
+
+  /// Set when a PDAO (or caregiver) set this phone up with a setup QR code.
+  String managedBy = '';
+  String managedName = '';
+  String managedAt = '';
   bool shakeToTalk = true;
   String caregiverPhone = '';
   bool fallDetection = false;
@@ -51,6 +59,10 @@ class AppState extends ChangeNotifier {
     S.lang = lang;
     caregiverName = _prefs.getString('cgName') ?? '';
     userName = _prefs.getString('userName') ?? '';
+    onboarded = _prefs.getBool('onboarded') ?? (profile != null); // older installs are already set up
+    managedBy = _prefs.getString('managedBy') ?? '';
+    managedName = _prefs.getString('managedName') ?? '';
+    managedAt = _prefs.getString('managedAt') ?? '';
     shakeToTalk = _prefs.getBool('shakeToTalk') ?? true;
     caregiverPhone = _prefs.getString('cgPhone') ?? '';
     fallDetection = _prefs.getBool('fall') ?? false;
@@ -100,6 +112,72 @@ class AppState extends ChangeNotifier {
     S.lang = l;
     await _prefs.setInt('lang', l.index);
     notifyListeners();
+  }
+
+  Future<void> setOnboarded(bool v) async {
+    onboarded = v;
+    await _prefs.setBool('onboarded', v);
+    notifyListeners();
+  }
+
+  /// Applies settings from a PDAO setup QR code. Returns false if the code is not a Gabay setup code.
+  /// Format: "GABAY1:" + base64url(JSON) with any of
+  /// {org, name, profile, theme, textScale, lang, sensitivity, speakTaps, caregiverName, caregiverPhone}.
+  Future<bool> applySetupCode(String raw) async {
+    final text = raw.trim();
+    if (!text.startsWith('GABAY1:')) return false;
+    Map<String, dynamic> m;
+    try {
+      m = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(text.substring(7))))) as Map<String, dynamic>;
+    } catch (_) {
+      return false;
+    }
+    final p = Profile.values.where((x) => x.name == m['profile']).firstOrNull;
+    if (p == null) return false;
+    profile = p;
+    await _prefs.setInt('profile', p.index);
+    if (m['theme'] is String && ['auto', 'night', 'contrast', 'day', 'cb', 'calm'].contains(m['theme'])) {
+      themeChoice = m['theme'];
+      await _prefs.setString('theme', themeChoice);
+    }
+    if (m['textScale'] is num) {
+      textScale = (m['textScale'] as num).toDouble().clamp(1.0, 1.6);
+      await _prefs.setDouble('textScale', textScale);
+    }
+    if (m['lang'] == 'tl' || m['lang'] == 'fil') {
+      lang = Lang.fil;
+    } else if (m['lang'] == 'en') {
+      lang = Lang.en;
+    }
+    S.lang = lang;
+    await _prefs.setInt('lang', lang.index);
+    if (m['sensitivity'] is num) {
+      soundSensitivity = (m['sensitivity'] as num).toDouble().clamp(-15, 15);
+      await _prefs.setDouble('sens', soundSensitivity);
+    }
+    speakTaps = m['speakTaps'] is bool ? m['speakTaps'] as bool : p == Profile.blind;
+    await _prefs.setBool('speakTaps', speakTaps);
+    if (m['caregiverPhone'] is String) {
+      caregiverName = (m['caregiverName'] ?? '').toString();
+      caregiverPhone = m['caregiverPhone'];
+      await _prefs.setString('cgName', caregiverName);
+      await _prefs.setString('cgPhone', caregiverPhone);
+    }
+    final name = (m['name'] ?? '').toString().trim();
+    if (name.isNotEmpty) {
+      userName = name.split(' ').first;
+      await _prefs.setString('userName', userName);
+    }
+    managedBy = (m['org'] ?? 'PDAO').toString();
+    managedName = name;
+    final n = DateTime.now();
+    managedAt = '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')} ${n.hour.toString().padLeft(2, '0')}:${n.minute.toString().padLeft(2, '0')}';
+    await _prefs.setString('managedBy', managedBy);
+    await _prefs.setString('managedName', managedName);
+    await _prefs.setString('managedAt', managedAt);
+    GabayThemes.current = palette;
+    notifyListeners();
+    return true;
   }
 
   Future<void> setUserName(String name) async {

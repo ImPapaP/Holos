@@ -11,6 +11,9 @@ import '../engines/sound_classifier.dart';
 import '../services/test_log.dart';
 import '../widgets/big_tile.dart';
 import 'practice_screen.dart';
+import 'onboarding_screen.dart';
+import 'setup_screen.dart';
+import 'tutorial_screen.dart';
 import '../core/l10n.dart';
 import '../widgets/lang_toggle.dart';
 import '../widgets/back_pill.dart';
@@ -55,6 +58,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (s.managedBy.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: GabayColors.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: GabayColors.accent, width: 2)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${L('Managed by')} ${s.managedBy}', style: TextStyle(color: GabayColors.mute, fontSize: 15)),
+                  if (s.managedName.isNotEmpty) Text(s.managedName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                  Text('${L('Last updated')}: ${s.managedAt}', style: TextStyle(color: GabayColors.mute, fontSize: 15)),
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SetupScreen())),
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: Text(L('Update from a new QR code')),
+                  ),
+                ]),
+              ),
+            ],
+            SectionLabel(L('Help and setup')),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TutorialScreen())),
+              icon: const Icon(Icons.school),
+              label: Text(L('Replay tutorial')),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SetupScreen())),
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(L('Set up with a PDAO code')),
+            ),
             SectionLabel(L('Voice assistant')),
             Text(L('Say what you need and Gabay does it: open modules, guide you to places, tell the time, change settings, or call for help.'),
                 style: TextStyle(color: GabayColors.mute, fontSize: 16)),
@@ -210,10 +243,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
             SectionLabel(L('Profile')),
             OutlinedButton(
-              onPressed: () {
-                Navigator.of(context).popUntil((r) => r.isFirst);
-                s.setProfile(null);
-              },
+              // Opens the profile chooser; after choosing, the person gets the notice and tutorial for that profile.
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OnboardingScreen())),
               child: Text(L('Change profile')),
             ),
           ],

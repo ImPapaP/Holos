@@ -17,6 +17,7 @@ import '../core/strings.dart';
 import '../core/theme.dart';
 import '../screens/practice_screen.dart';
 import '../screens/settings_screen.dart';
+import '../screens/tutorial_screen.dart';
 import '../services/fall_detector.dart';
 import 'intents.dart';
 
@@ -209,6 +210,8 @@ class Assistant extends ChangeNotifier {
         await _go('Settings.', () => AppRouter.push(const SettingsScreen()));
       case Act.practice:
         await _go(fil ? 'Pagsasanay ng mga vibration.' : 'Practice vibration patterns.', () => AppRouter.push(const PracticeScreen()));
+      case Act.tutorial:
+        await _go(fil ? 'Tutorial.' : 'Starting the tutorial.', () => AppRouter.push(const TutorialScreen()));
       case Act.stop:
         await Output.stopSpeech();
         Haptics.cancel();

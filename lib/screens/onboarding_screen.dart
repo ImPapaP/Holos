@@ -9,6 +9,8 @@ import '../core/l10n.dart';
 import '../widgets/lang_toggle.dart';
 import '../widgets/back_pill.dart';
 import '../core/output.dart';
+import 'tutorial_screen.dart';
+import 'welcome_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -23,7 +25,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.initState();
     // Blind users hear what to do before they can see anything.
     Future.delayed(const Duration(milliseconds: 1200), () {
-      Output.speak(L('Welcome to Gabay. Choose your profile. Options: blind or low vision, deaf or hard of hearing, deafblind, sensory sensitive, lost smell or touch. The language button is at the top right.'), force: true);
+      Output.speak(L('Choose your profile.'), force: true);
     });
   }
 
@@ -34,6 +36,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (Navigator.of(context).canPop()) const Align(alignment: Alignment.centerLeft, child: BackPill()),
             const Center(child: GabayLogo(size: 120)),
             const SizedBox(height: 16),
             Row(children: [
@@ -57,9 +60,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Profile.neuro => Icons.self_improvement,
                   Profile.loss => Icons.sensors,
                 },
-                onTap: () {
+                onTap: () async {
                   Haptics.play(Haptics.start);
-                  AppState.I.setProfile(entry.key);
+                  await AppState.I.setProfile(entry.key);
+                  if (!context.mounted) return;
+                  // Next: privacy and safety notice, then the guided tutorial (deafblind goes straight to the tutorial).
+                  Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => entry.key == Profile.deafblind ? const TutorialScreen(firstTime: true) : const ConsentScreen()));
                 },
               ),
               const SizedBox(height: 10),

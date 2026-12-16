@@ -32,6 +32,7 @@ enum Act {
   repeat,
   settings,
   practice,
+  tutorial,
   cancel,
   yes,
   unknown,
@@ -133,7 +134,8 @@ class IntentParser {
     if (has(['go back', 'back', 'bumalik', 'balik', 'return', 'previous'])) return const VoiceIntent(Act.back);
     if (has(['go home', 'home screen', 'main menu', 'menu', 'home', 'umuwi sa home', 'simula'])) return const VoiceIntent(Act.home);
     if (has(['settings', 'setting', 'ayos', 'pagsasaayos', 'options'])) return const VoiceIntent(Act.settings);
-    if (has(['practice', 'tutorial', 'learn', 'pagsasanay', 'matuto', 'vibration patterns'])) return const VoiceIntent(Act.practice);
+    if (has(['tutorial', 'teach me', 'turuan mo ako', 'turuan', 'practice again'])) return const VoiceIntent(Act.tutorial);
+    if (has(['practice', 'learn', 'pagsasanay', 'matuto', 'vibration patterns'])) return const VoiceIntent(Act.practice);
     if (has(['repeat', 'again', 'ulitin', 'ulit', 'pakiulit', 'say that again', 'ano ulit'])) return const VoiceIntent(Act.repeat);
     if (has(['what can you do', 'what can i say', 'help', 'tulong', 'commands', 'anong kaya mo', 'paano', 'how to use', 'how do i'])) return const VoiceIntent(Act.help);
     if (has(['stop', 'quiet', 'shut up', 'tumahimik', 'tahimik', 'tama na', 'hinto', 'tigil'])) return const VoiceIntent(Act.stop);

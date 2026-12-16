@@ -7,7 +7,7 @@ import 'core/haptics.dart';
 import 'core/output.dart';
 import 'core/theme.dart';
 import 'screens/home_screen.dart';
-import 'screens/onboarding_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'services/auto_theme.dart';
 import 'services/fall_detector.dart';
 
@@ -56,7 +56,7 @@ class GabayApp extends StatelessWidget {
               child: child!,
             );
           },
-          home: AppState.I.profile == null ? const OnboardingScreen() : const HomeScreen(),
+          home: (AppState.I.profile == null || !AppState.I.onboarded) ? const WelcomeScreen() : const HomeScreen(),
         );
       },
     );
