@@ -11,6 +11,7 @@ import '../core/strings.dart';
 import '../core/theme.dart';
 import '../engines/detector.dart';
 import '../engines/vision_camera.dart';
+import '../engines/floor.dart';
 import '../services/sound_watcher.dart';
 import '../services/test_log.dart';
 import '../widgets/verdict_bar.dart';
@@ -218,6 +219,27 @@ class _SightScreenState extends State<SightScreen> {
             fit: StackFit.expand,
             children: [
               VisionCamera(onDetections: _onDetections, paused: _paused, showBoxes: _showBoxes, onError: (e) => setState(() => _say = e)),
+              // Legend for the two highlights.
+              if (_showBoxes)
+                Positioned(
+                  top: 84,
+                  left: 12,
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(14)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Container(width: 18, height: 18, decoration: BoxDecoration(color: floorYellow, borderRadius: BorderRadius.circular(4))),
+                        const SizedBox(width: 6),
+                        Text(L('Floor'), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                        const SizedBox(width: 14),
+                        Container(width: 18, height: 18, decoration: BoxDecoration(color: obstacleRed, borderRadius: BorderRadius.circular(4))),
+                        const SizedBox(width: 6),
+                        Text(L('Obstacle'), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                      ]),
+                    ),
+                  ),
+                ),
               if (_soundBanner != null)
                 Positioned(
                   top: 90,
@@ -244,7 +266,7 @@ class _SightScreenState extends State<SightScreen> {
                         if (AppState.I.testMode) ...[const SizedBox(width: 6), _pill('${_fps.toStringAsFixed(0)} fps', null)],
                         const Spacer(),
                         const LangToggle(onCamera: true),
-                        _pill(_showBoxes ? L('Boxes on') : L('Boxes off'), () => setState(() => _showBoxes = !_showBoxes)),
+                        _pill(_showBoxes ? L('Highlights on') : L('Highlights off'), () => setState(() => _showBoxes = !_showBoxes)),
                       ],
                     ),
                   ),

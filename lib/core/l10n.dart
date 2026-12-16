@@ -324,4 +324,8 @@ const Map<String, String> _tl = {
   "Help and setup": "Tulong at setup",
   "Replay tutorial": "Ulitin ang tutorial",
   "Sensory-sensitive": "Sensitibo sa pandama",
+  "Highlights on": "Naka-highlight",
+  "Highlights off": "Walang highlight",
+  "Floor": "Sahig",
+  "Obstacle": "Harang",
 };

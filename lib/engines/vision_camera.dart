@@ -9,6 +9,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../core/theme.dart';
 import 'detector.dart';
+import 'floor.dart';
 
 /// Maps a normalized box (upright image) onto the screen area, matching the cover-fitted preview.
 Rect normToScreen(Rect n, Size screen, double imageAspect) {
@@ -36,6 +37,8 @@ class VisionCameraState extends State<VisionCamera> {
   CameraController? _cam;
   ObjectDetector? _mlkit;
   final _tracker = DetTracker();
+  final _floor = FloorFinder();
+  FloorMap? floor;
   bool _busy = false;
   List<Det> dets = [];
   double imageAspect = 3 / 4;
@@ -108,6 +111,14 @@ class VisionCameraState extends State<VisionCamera> {
         raw = await _mlkitDetect(img, rotation);
       }
       final confirmed = _tracker.update(raw);
+      // Floor: a small upright copy of the frame (about 27 x 48 cells) checked against the ground at the user's feet.
+      if (img.planes.length == 1) {
+        final plane = img.planes.first;
+        const cols = 27;
+        final rows = (cols / imageAspect).round().clamp(24, 64);
+        final small = frameToModelInput(FrameData(plane.bytes, img.width, img.height, plane.bytesPerRow, rotation, cols, rows, Platform.isAndroid, false));
+        floor = _floor.update(small, cols, rows, confirmed);
+      }
       _frames++;
       final now = DateTime.now();
       final ms = now.difference(_fpsAt).inMilliseconds;
@@ -172,6 +183,8 @@ class VisionCameraState extends State<VisionCamera> {
           fit: BoxFit.cover,
           child: SizedBox(width: cam.value.previewSize!.height, height: cam.value.previewSize!.width, child: CameraPreview(cam)),
         ),
+        // Yellow = floor you can walk on. Red = obstacles.
+        if (widget.showBoxes && floor != null) CustomPaint(painter: FloorPainter(floor!, imageAspect)),
         if (widget.showBoxes) CustomPaint(painter: DetPainter(dets, imageAspect)),
       ],
     );
@@ -190,19 +203,20 @@ class DetPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (final d in dets) {
       final r = normToScreen(d.box, size, aspect);
-      final color = d.isHazard ? GabayColors.danger : (identical(d, highlight) ? GabayColors.accent : Colors.white);
-      if (fill) canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(10)), Paint()..color = color.withAlpha(70));
+      // Every obstacle is red; the one Gabay is announcing gets a thicker line.
+      const color = obstacleRed;
+      canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(10)), Paint()..color = color.withAlpha(fill || identical(d, highlight) ? 90 : 55));
       canvas.drawRRect(
         RRect.fromRectAndRadius(r, const Radius.circular(10)),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = identical(d, highlight) ? 6 : 4
+          ..strokeWidth = identical(d, highlight) ? 7 : 4
           ..color = color,
       );
       final tp = TextPainter(
         text: TextSpan(
           text: ' ${d.label} ${(d.score * 100).round()}% ',
-          style: TextStyle(color: color.computeLuminance() > 0.5 ? Colors.black : Colors.white, fontSize: 18, fontWeight: FontWeight.w800, backgroundColor: color),
+          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800, backgroundColor: color),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -212,4 +226,35 @@ class DetPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant DetPainter old) => true;
+}
+
+/// Paints the walkable floor as a see-through yellow area, row by row.
+class FloorPainter extends CustomPainter {
+  final FloorMap map;
+  final double aspect;
+  FloorPainter(this.map, this.aspect);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fillPaint = Paint()..color = floorYellow.withAlpha(85);
+    final path = Path();
+    for (var r = 0; r < map.rows; r++) {
+      var c = 0;
+      while (c < map.cols) {
+        if (!map.isFloor(c, r)) {
+          c++;
+          continue;
+        }
+        final start = c;
+        while (c < map.cols && map.isFloor(c, r)) {
+          c++;
+        }
+        path.addRect(normToScreen(Rect.fromLTRB(start / map.cols, r / map.rows, c / map.cols, (r + 1) / map.rows), size, aspect));
+      }
+    }
+    canvas.drawPath(path, fillPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant FloorPainter old) => true;
 }
